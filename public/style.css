@@ -276,3 +276,29 @@ body.netbusy::before{opacity:1;animation:loadbar 1.2s ease-in-out infinite}
 .ebody{margin:6px 0 4px;font-size:15px;line-height:1.5}
 .ebal{font-size:13px;color:#6b6258;text-align:right}
 @media print{.kebab,.cbtns,.csearch{display:none!important}.ccard,.ecard{break-inside:avoid}}
+
+/* v12.6: ⋯ menu made from a row's buttons (any page) */
+.rowactions.hasmenu,td.hasmenu{display:flex;justify-content:flex-end}
+.kmenu .btn.kitem{display:block;width:100%;min-height:0;text-align:left;padding:13px 16px;margin:0;border:0;border-radius:0;border-bottom:1px solid #f0ebe4;background:#fff;color:inherit;font-size:16px;font-weight:600;box-shadow:none}
+.kmenu .btn.kitem:last-child{border-bottom:0}
+.kmenu .btn.kitem.danger{color:#b42318}
+.kmenu .btn.kitem:active,.kmenu .btn.kitem:hover{background:#eef6f0}
+/* v12.6: on phones, wide tables (4+ columns) show each row as a card */
+@media (max-width:700px){
+  .tablewrap.mobwrap{border:0;background:transparent;overflow:visible}
+  table.mob{min-width:0!important;font-size:15px}
+  table.mob>thead{display:none}
+  table.mob,table.mob>tbody,table.mob>tfoot,table.mob>tbody>tr,table.mob>tfoot>tr,table.mob td{display:block;width:auto}
+  table.mob>tbody>tr,table.mob>tfoot>tr{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+  table.mob>tfoot>tr{background:var(--soft)}
+  table.mob td{border:0;padding:3px 0;display:flex;justify-content:space-between;align-items:baseline;gap:12px;text-align:right;white-space:normal}
+  table.mob td::before{content:attr(data-label);font-size:12.5px;font-weight:700;color:#6b6258;text-align:left;flex-shrink:0;max-width:45%}
+  table.mob td[data-label=""]::before{content:none}
+  table.mob td.mobempty{display:none}
+  table.mob td.mobtitle{font-size:16px;font-weight:700;text-align:left;justify-content:flex-start;padding-right:50px;flex-wrap:wrap}
+  table.mob td.mobtitle::before{content:none}
+  table.mob td.mobmenu{position:absolute;top:6px;right:8px;padding:0}
+  table.mob td.mobmenu::before{content:none}
+  table.mob td .rowactions:not(.hasmenu){justify-content:flex-end}
+  table.mob tr.voided{opacity:.6}
+}

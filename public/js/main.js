@@ -1,6 +1,7 @@
 // App shell: login, navigation, shared work date, and click-action routing.
 import { $, $$, esc, field, toast, askReason, addDays, gDate, backHandledByModal } from './ui.js';
 import './suggest.js'; // v12.5: suggestion list under the box
+import './mobile.js'; // v12.6: tables as cards on phones, row buttons in one ⋯ menu
 import { get, post, del, ApiError } from './api.js';
 import { state, reloadMeta, ROLE_LABEL } from './state.js';
 import { FORMS } from './forms.js';
