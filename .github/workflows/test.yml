@@ -52,11 +52,12 @@ jobs:
         with:
           node-version: 22
       - run: npm ci || npm install
-      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium webkit
       - run: npm run migrate
       - run: (npm run dev > dev.log 2>&1 &) && sleep 4 && curl -sf http://localhost:3000/ > /dev/null
       - run: BASE=http://localhost:3000 node test/e2e/back-nav.mjs
       - run: BASE=http://localhost:3000 SHOTS=shots node test/e2e/mobile-shots.mjs
+      - run: BASE=http://localhost:3000 SHOTS=shots node test/e2e/form-fit.mjs
       - name: Save phone screenshots to branch phone-shots (for checking the layout)
         if: always() && github.ref != 'refs/heads/main'
         run: |
