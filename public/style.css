@@ -342,3 +342,4 @@ body.style-list .ebal{display:none}
   body.style-list table.mob td:not(.mobtitle){font-size:14px}
 }
 .stylebtn{white-space:nowrap}
+body.style-list .ctotal,body.style-list .cbtns{flex:none}
