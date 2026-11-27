@@ -140,6 +140,7 @@ export function openModal({ title, body, saveLabel = 'સેવ કરો', onSu
     $('#modalCancel').onclick = (e) => { e.preventDefault(); dlg.close(); resolve(null); };
     dlg.oncancel = () => resolve(null);
     dlg.showModal();
+    dlg.scrollLeft = 0; window.scrollTo(0, window.scrollY); // v12.7: always open straight, never shifted sideways
     modalStepOpen();
     $('.modaltitle', form)?.focus({ preventScroll: true });
     if (onOpen) onOpen(form);
