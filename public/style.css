@@ -315,3 +315,30 @@ body.netbusy::before{opacity:1;animation:loadbar 1.2s ease-in-out infinite}
 .advtag{display:block;font-size:11px;font-weight:700;color:#2e7d4f}
 .ecard.voided{opacity:.55}
 .ehead .rowactions{margin-left:4px}
+
+/* v12.6: letter badge — only shown in the 📋 યાદી design */
+.cav{display:none}
+/* ===== 📋 યાદી design (compact list, like a chat list) ===== */
+body.style-list .ctop{flex-direction:column;gap:10px}
+body.style-list .ctotal{background:linear-gradient(120deg,#1f5f35,#2e7d4f);color:#fff;border:0;border-radius:18px;padding:14px 18px}
+body.style-list .ctotal span,body.style-list .ctotal small,body.style-list .ctotal a{color:#e3f1e7}
+body.style-list .ctotal b.amber{color:#fff}
+body.style-list .clist{gap:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:visible}
+body.style-list .ccard{border:0;border-radius:0;border-bottom:1px solid #eee7de;background:transparent;padding:10px 10px 10px 12px;gap:12px}
+body.style-list .clist>.ccard:last-child{border-bottom:0}
+body.style-list .cav{display:grid;place-items:center;flex-shrink:0;width:44px;height:44px;border-radius:50%;color:#fff;font-size:19px;font-weight:800}
+body.style-list .cname{font-size:16.5px;color:#1e1b19}
+body.style-list .cmeta{font-size:12.5px;margin-top:1px}
+body.style-list .cmeta~.cmeta{display:none} /* one detail line only */
+body.style-list .cbal{font-size:16px}
+body.style-list .kebab>summary{background:transparent;width:34px}
+body.style-list .ecard{border:0;border-left:4px solid #d08a2b;border-radius:0;border-bottom:1px solid #eee7de;padding:9px 10px 9px 12px}
+body.style-list .ecard.receipt{border-left-color:#2e7d4f}
+body.style-list .clist>.ecard:last-child{border-bottom:0}
+body.style-list .ebal{display:none}
+@media (max-width:700px){
+  body.style-list .tablewrap.mobwrap{background:#fff;border:1px solid var(--line);border-radius:16px}
+  body.style-list table.mob>tbody>tr,body.style-list table.mob>tfoot>tr{border:0;border-bottom:1px solid #eee7de;border-radius:0;margin:0}
+  body.style-list table.mob td:not(.mobtitle){font-size:14px}
+}
+.stylebtn{white-space:nowrap}

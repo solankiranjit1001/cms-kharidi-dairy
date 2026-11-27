@@ -41,6 +41,14 @@ for (const pg of pages) {
   const k = p.locator('details.kebab summary').first();
   if (await k.count()) { await k.scrollIntoViewIfNeeded(); await k.click(); await p.waitForTimeout(200); await p.screenshot({ path: `${SHOTS}/${pg}-menu.png` }); await k.click(); }
 }
+// the second design (📋 યાદી) — switched with the page's own button
+await p.click('#nav [data-page=traders]'); await p.waitForTimeout(1000);
+await p.click('[data-action=style-toggle]'); await p.waitForTimeout(600);
+for (const pg of ['traders', 'credit', 'home', 'purchase']) {
+  await p.click(`#nav [data-page=${pg}]`);
+  await p.waitForTimeout(1200);
+  await p.screenshot({ path: `${SHOTS}/list-${pg}.png`, fullPage: true });
+}
 // is anything wider than the phone screen (sideways scrolling)?
 const wide = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 console.log('sideways overflow px:', wide, '| page errors:', errors.length ? errors.join(' | ') : 'none');

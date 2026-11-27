@@ -1,5 +1,5 @@
 // ઉધાર — credit given to our customers. Separate book: not part of the day result or any other report.
-import { $, $$, esc, money, num, gDate, table, metric, field, numField, openModal, toast, cleanNum, kebab, kItem } from './ui.js';
+import { $, $$, esc, money, num, gDate, table, metric, field, numField, openModal, toast, cleanNum, kebab, kItem, avatar, styleBtn } from './ui.js';
 import { get, post, patch, del, uuid } from './api.js';
 import { state, canWrite } from './state.js';
 
@@ -15,7 +15,7 @@ const btn = (label, action, cls = 'primary', extra = '') => (canWrite() ? `<butt
 export async function creditPage(root) {
   if (openCustomer) return customerLedger(root, openCustomer);
   const s = await get('/credit');
-  root.innerHTML = `<div class="pagehead"><div><h2>📝 ઉધાર</h2><div class="sub">ગ્રાહકો પાસે બાકી • અલગ ખાતું — આજના પરિણામમાં ગણાતું નથી</div></div></div>
+  root.innerHTML = `<div class="pagehead"><div><h2>📝 ઉધાર</h2><div class="sub">ગ્રાહકો પાસે બાકી • અલગ ખાતું — આજના પરિણામમાં ગણાતું નથી</div></div><div class="actions noprint">${styleBtn()}</div></div>
   <div class="ctop">
     <div class="ctotal"><span>કુલ ઉધાર બાકી</span><b class="amber">${money(s.total)}</b><small>${s.customers.length} ગ્રાહક</small></div>
     <div class="cbtns noprint">${btn('＋ નવું ઉધાર', 'credit-new')}${btn('💵 પૈસા મળ્યા', 'credit-receipt', 'secondary')}</div>
@@ -23,7 +23,7 @@ export async function creditPage(root) {
   ${s.customers.length > 5 ? `<input type="search" class="csearch noprint" id="custSearch" placeholder="🔍 ગ્રાહકનું નામ / મોબાઇલ શોધો" autocomplete="off">` : ''}
   <div class="clist" id="custCards">${s.customers.length ? s.customers.map((c) => `
     <div class="ccard" data-search="${esc((c.name + ' ' + (c.phone || '')).toLowerCase())}">
-      <div class="cmain" data-action="credit-open" data-id="${c.id}" role="button" tabindex="0">
+      ${avatar(c.name)}<div class="cmain" data-action="credit-open" data-id="${c.id}" role="button" tabindex="0">
         <div class="cname">${esc(c.name)}</div>
         ${c.last_credit ? `<div class="cmeta">છેલ્લું ઉધાર ${gDate(c.last_credit)}</div>` : ''}
         ${c.phone ? `<div class="cmeta">📞 ${esc(c.phone)}</div>` : ''}

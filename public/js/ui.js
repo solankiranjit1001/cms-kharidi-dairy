@@ -224,3 +224,25 @@ document.addEventListener('toggle', (e) => {
 // v12.6: ⋯ menu helpers shared by ઉધાર and વેપારી pages
 export const kebab = (items) => `<details class="kebab noprint"><summary aria-label="વધુ">⋯</summary><div class="kmenu">${items.filter(Boolean).join('')}</div></details>`;
 export const kItem = (label, action, attrs = '', cls = '') => `<button type="button" class="kitem ${cls}" data-action="${action}" ${attrs}>${label}</button>`;
+
+// v12.6: two designs to choose from on each phone — 'cards' (boxes) or 'list' (compact list with a letter badge)
+const STYLE_KEY = 'cmsStyle';
+export function currentStyle() { try { return localStorage.getItem(STYLE_KEY) === 'list' ? 'list' : 'cards'; } catch { return 'cards'; } }
+export function applyStyle() { document.body.classList.toggle('style-list', currentStyle() === 'list'); }
+export function toggleStyle() {
+  const next = currentStyle() === 'list' ? 'cards' : 'list';
+  try { localStorage.setItem(STYLE_KEY, next); } catch { /* private mode: only for now */ }
+  applyStyle();
+  for (const b of document.querySelectorAll('[data-action=style-toggle]')) b.textContent = styleLabel();
+  toast(next === 'list' ? 'ડિઝાઇન: 📋 યાદી' : 'ડિઝાઇન: 🗂️ કાર્ડ');
+}
+const styleLabel = () => (currentStyle() === 'list' ? '🗂️ કાર્ડ ડિઝાઇન' : '📋 યાદી ડિઝાઇન');
+export const styleBtn = () => `<button type="button" class="btn light small stylebtn" data-action="style-toggle" title="ડિઝાઇન બદલો">${styleLabel()}</button>`;
+const AV_COLORS = ['#2e7d4f', '#b45309', '#1d4ed8', '#7c3aed', '#be185d', '#0e7490', '#4d7c0f', '#9a3412'];
+export function avatar(name) {
+  const n = String(name || '?').trim();
+  let h = 0; for (const ch of n) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  const first = (n.match(/^\p{L}\p{M}*/u) || [n[0] || '?'])[0];
+  return `<span class="cav" style="background:${AV_COLORS[h % AV_COLORS.length]}" aria-hidden="true">${esc(first)}</span>`;
+}
+applyStyle();

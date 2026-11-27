@@ -1,5 +1,5 @@
 // Screens. Every number shown comes from the server's saved records.
-import { $, esc, money, num, qty, gDate, weekday, addDays, table, metric, dateTime, field, numField, openModal, toast, selectField, kebab, kItem } from './ui.js';
+import { $, esc, money, num, qty, gDate, weekday, addDays, table, metric, dateTime, field, numField, openModal, toast, selectField, kebab, kItem, avatar, styleBtn } from './ui.js';
 import { get, put, post, patch, qs } from './api.js';
 import { state, canWrite, isOwner } from './state.js';
 import { TYPE_LABEL } from './forms.js';
@@ -271,7 +271,7 @@ export async function traders(root) {
   const paidToday = pays.filter((p) => !p.voided_at).reduce((a, p) => a + Number(p.amount), 0);
   const list = [...bal].sort((a, b) => (b.active - a.active)); // closed vepari at the end
   root.innerHTML = `<div class="pagehead"><div><h2>📒 વેપારી</h2><div class="sub">${gDate(state.date)} સુધીની બાકી • ${weekday(state.date)}</div></div>
-    <div class="actions noprint"><button class="btn light" data-action="print">🖨️ પ્રિન્ટ</button></div></div>
+    <div class="actions noprint">${styleBtn()}<button class="btn light" data-action="print">🖨️ પ્રિન્ટ</button></div></div>
   <div class="ctop">
     <div class="ctotal"><span>કુલ બાકી (ચૂકવવાના)</span><b class="amber">${money(due)}</b>
       <small>${bal.filter((b) => b.active).length} વેપારી • આજે ચૂકવ્યા ${money(paidToday)}${adv ? ` • એડવાન્સ ${money(adv)}` : ''}</small></div>
@@ -282,7 +282,7 @@ export async function traders(root) {
   <div class="clist" id="trCards">${list.length ? list.map((t) => {
     const b = Number(t.balance);
     return `<div class="ccard${t.active ? '' : ' closed'}" data-search="${esc((t.name + ' ' + (t.phone || '')).toLowerCase())}">
-      <div class="cmain" data-action="statement" data-id="${t.id}" role="button" tabindex="0">
+      ${avatar(t.name)}<div class="cmain" data-action="statement" data-id="${t.id}" role="button" tabindex="0">
         <div class="cname">${esc(t.name)}${t.active ? '' : ' <span class="pill">બંધ</span>'}</div>
         ${t.phone ? `<div class="cmeta">📞 ${esc(t.phone)}</div>` : ''}
         <div class="cmeta">ખરીદી ${money(t.purchases)} • ચુકવણી ${money(t.payments)}${Number(t.returns) ? ` • પરત ${money(t.returns)}` : ''}</div>

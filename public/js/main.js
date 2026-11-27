@@ -1,5 +1,5 @@
 // App shell: login, navigation, shared work date, and click-action routing.
-import { $, $$, esc, field, toast, askReason, addDays, gDate, backHandledByModal } from './ui.js';
+import { $, $$, esc, field, toast, askReason, addDays, gDate, backHandledByModal, toggleStyle } from './ui.js';
 import './suggest.js'; // v12.5: suggestion list under the box
 import './mobile.js'; // v12.6: tables as cards on phones, row buttons in one ⋯ menu
 import { get, post, del, ApiError } from './api.js';
@@ -200,6 +200,7 @@ const ACTIONS = {
   'import-commit': () => S.commitImport(),
   backup: () => S.backup(),
   csv: () => S.csv(),
+  'style-toggle': () => { toggleStyle(); viewCache.clear(); },
   ...Object.fromEntries(Object.entries(creditActions).map(([k, fn]) => [k, (el) => fn(el, render)])),
   ...Object.fromEntries(Object.entries(homebookActions).map(([k, fn]) => [k, (el) => fn(el, render)])),
   ...Object.fromEntries(Object.entries(analysisActions).map(([k, fn]) => [k, (el) => fn(el, render)])),
