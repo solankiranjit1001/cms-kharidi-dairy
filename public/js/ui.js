@@ -202,3 +202,10 @@ export function parseSpoken(text, vegNames) {
   return { veg, qty: qtyM ? qtyM[1] : nums[0] || '', rate: rateM ? rateM[1] : (qtyM ? nums.find((n) => n !== qtyM[1]) : nums[1]) || '' };
 }
 function cleanNumText(s) { return String(s).replace(/[૦-૯]/g, (c) => '૦૧૨૩૪૫૬૭૮૯'.indexOf(c)); }
+
+// v12.6: ⋯ menus — only one open at a time; tapping outside or choosing an item closes it
+document.addEventListener('click', (e) => {
+  for (const d of document.querySelectorAll('details.kebab[open]')) {
+    if (!d.contains(e.target) || e.target.closest('.kitem')) d.open = false;
+  }
+}, true);

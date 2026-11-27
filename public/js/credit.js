@@ -10,34 +10,60 @@ const focusWide = (el) => { if (el && window.matchMedia('(min-width: 700px)').ma
 
 const btn = (label, action, cls = 'primary', extra = '') => (canWrite() ? `<button class="btn ${cls}" data-action="${action}" ${extra}>${label}</button>` : '');
 
+// v12.6: phone-first layout — one card per customer / entry, and all row buttons inside one ⋯ menu
+const kebab = (items) => `<details class="kebab noprint"><summary aria-label="વધુ">⋯</summary><div class="kmenu">${items.join('')}</div></details>`;
+const kItem = (label, action, attrs = '', cls = '') => `<button type="button" class="kitem ${cls}" data-action="${action}" ${attrs}>${label}</button>`;
+
 export async function creditPage(root) {
   if (openCustomer) return customerLedger(root, openCustomer);
   const s = await get('/credit');
-  root.innerHTML = `<div class="pagehead"><div><h2>📝 ઉધાર (ગ્રાહકો પાસે બાકી)</h2><div class="sub">અલગ ખાતું — આજના પરિણામ કે બીજા રિપોર્ટમાં ગણાતું નથી</div></div></div>
-  <div class="card noprint"><div class="actions">${btn('＋ નવું ઉધાર', 'credit-new')}${btn('💵 પૈસા મળ્યા', 'credit-receipt', 'secondary')}</div>
-    <p class="note">ગ્રાહકના નામ પર ક્લિક કરો — તારીખ પ્રમાણે બધી વસ્તુ દેખાશે. જેનું ઉધાર પૂરું ચૂકવાઈ ગયું હોય તે અહીં દેખાતા નથી.</p></div>
-  <div class="grid">${metric('કુલ ઉધાર બાકી', money(s.total), 'amber', `${s.customers.length} ગ્રાહક`)}</div>
-  <div class="card">${table(['ગ્રાહક', 'છેલ્લું ઉધાર', 'ઉધાર', 'મળેલ', 'બાકી', ''],
-    s.customers.map((c) => `<tr><td><button class="linkbtn" data-action="credit-open" data-id="${c.id}"><b>${esc(c.name)}</b></button>${c.phone ? `<br><a class="muted small" href="tel:${esc(c.phone)}">📞 ${esc(c.phone)}</a>` : ''}</td><td>${c.last_credit ? gDate(c.last_credit) : ''}</td><td>${money(c.credit)}</td><td>${money(c.received)}</td><td class="amber"><b>${money(c.balance)}</b></td>
-      <td><div class="rowactions"><button class="btn light small" data-action="credit-open" data-id="${c.id}">📒 જુઓ</button>${btn('＋ ઉધાર', 'credit-new', 'light small', `data-id="${c.id}"`)}${btn('💵 મળ્યા', 'credit-receipt', 'secondary small', `data-id="${c.id}"`)}</div></td></tr>`),
-    { empty: 'કોઈ ગ્રાહકનું ઉધાર બાકી નથી' })}</div>`;
+  root.innerHTML = `<div class="pagehead"><div><h2>📝 ઉધાર</h2><div class="sub">ગ્રાહકો પાસે બાકી • અલગ ખાતું — આજના પરિણામમાં ગણાતું નથી</div></div></div>
+  <div class="ctop">
+    <div class="ctotal"><span>કુલ ઉધાર બાકી</span><b class="amber">${money(s.total)}</b><small>${s.customers.length} ગ્રાહક</small></div>
+    <div class="cbtns noprint">${btn('＋ નવું ઉધાર', 'credit-new')}${btn('💵 પૈસા મળ્યા', 'credit-receipt', 'secondary')}</div>
+  </div>
+  ${s.customers.length > 5 ? `<input type="search" class="csearch noprint" id="custSearch" placeholder="🔍 ગ્રાહકનું નામ / મોબાઇલ શોધો" autocomplete="off">` : ''}
+  <div class="clist" id="custCards">${s.customers.length ? s.customers.map((c) => `
+    <div class="ccard" data-search="${esc((c.name + ' ' + (c.phone || '')).toLowerCase())}">
+      <div class="cmain" data-action="credit-open" data-id="${c.id}" role="button" tabindex="0">
+        <div class="cname">${esc(c.name)}</div>
+        ${c.last_credit ? `<div class="cmeta">છેલ્લું ઉધાર ${gDate(c.last_credit)}</div>` : ''}
+        ${c.phone ? `<div class="cmeta">📞 ${esc(c.phone)}</div>` : ''}
+        <div class="cmeta">ઉધાર ${money(c.credit)} • મળેલ ${money(c.received)}</div>
+      </div>
+      <div class="cside"><div class="cbal amber">${money(c.balance)}</div>
+        ${kebab([kItem('📒 ખાતું જુઓ', 'credit-open', `data-id="${c.id}"`), ...(canWrite() ? [kItem('＋ ઉધાર', 'credit-new', `data-id="${c.id}"`), kItem('💵 પૈસા મળ્યા', 'credit-receipt', `data-id="${c.id}"`)] : []),
+          ...(c.phone ? [`<a class="kitem" href="tel:${esc(c.phone)}">📞 ફોન કરો</a>`] : [])])}</div>
+    </div>`).join('') : '<div class="empty">કોઈ ગ્રાહકનું ઉધાર બાકી નથી</div>'}</div>
+  <p class="note">ગ્રાહકના નામ પર દબાવો — તારીખ પ્રમાણે બધી વસ્તુ દેખાશે. જેનું ઉધાર પૂરું ચૂકવાઈ ગયું હોય તે અહીં દેખાતા નથી.</p>`;
+  const sb = root.querySelector('#custSearch');
+  if (sb) sb.addEventListener('input', () => { const v = sb.value.trim().toLowerCase(); for (const el of root.querySelectorAll('.ccard')) el.hidden = !!v && !el.dataset.search.includes(v); });
   state.creditNames = s.names;
 }
 
 async function customerLedger(root, id) {
   ledger = await get(`/credit/customers/${id}`);
   const { customer: c, entries } = ledger;
-  root.innerHTML = `<div class="pagehead"><div><h2>📒 ${esc(c.name)} — ઉધાર ખાતું</h2><div class="sub">બાકી: <b class="amber">${money(c.balance)}</b>${c.phone ? ` • <a href="tel:${esc(c.phone)}">📞 ${esc(c.phone)}</a>` : ''}</div></div>
-    <div class="actions noprint"><button class="btn light" data-action="credit-back">◀ બધા ગ્રાહક</button>${btn('✏️ નામ / મોબાઇલ બદલો', 'credit-rename', 'light', `data-id="${c.id}"`)}${btn('🗑️ ગ્રાહક કાઢો', 'credit-cust-delete', 'danger', `data-id="${c.id}"`)}<button class="btn light" data-action="print">🖨️ પ્રિન્ટ</button></div></div>
-  <div class="card noprint"><div class="actions">${btn('＋ ઉધાર ઉમેરો', 'credit-new', 'primary', `data-id="${c.id}"`)}${btn('💵 પૈસા મળ્યા', 'credit-receipt', 'secondary', `data-id="${c.id}"`)}</div></div>
-  <div class="card">${table(['વસ્તુ', 'તારીખ', 'ઉધાર', 'મળેલ', 'બાકી', ''],
-    entries.map((e) => `<tr>
-      <td>${e.kind === 'credit' ? e.lines.map((l) => `<div>${esc(l.item)} ${num(l.qty)} kg × ${money(l.rate)} = <b>${money(l.amount)}</b></div>`).join('') : '<span class="green">💵 પૈસા મળ્યા</span>'}${e.note ? `<div><small class="muted">${esc(e.note)}</small></div>` : ''}</td>
-      <td>${gDate(e.entry_date)}</td>
-      <td>${e.kind === 'credit' ? `<b>${money(e.amount)}</b>` : ''}</td><td class="green">${e.kind === 'receipt' ? `<b>${money(e.amount)}</b>` : ''}</td><td class="amber"><b>${money(e.balance)}</b></td>
-      <td>${canWrite() ? `<div class="rowactions noprint"><button class="btn light small" data-action="credit-edit" data-id="${e.id}" title="સુધારો">✏️</button><button class="btn danger small" data-action="credit-delete" data-id="${e.id}" title="કાઢી નાખો">🗑️</button></div>` : ''}</td></tr>`),
-    { empty: 'કોઈ એન્ટ્રી નથી' })}
-    <p class="balance">કુલ ઉધાર ${money(c.credit)} • મળેલ ${money(c.received)} • બાકી <span class="amber">${money(c.balance)}</span></p></div>`;
+  root.innerHTML = `<div class="lhead">
+    <button class="btn light small noprint" data-action="credit-back">◀ બધા ગ્રાહક</button>
+    ${kebab([...(canWrite() ? [kItem('✏️ નામ / મોબાઇલ બદલો', 'credit-rename', `data-id="${c.id}"`)] : []), kItem('🖨️ પ્રિન્ટ', 'print'),
+      ...(c.phone ? [`<a class="kitem" href="tel:${esc(c.phone)}">📞 ફોન કરો</a>`] : []),
+      ...(canWrite() ? [kItem('🗑️ ગ્રાહક કાઢો', 'credit-cust-delete', `data-id="${c.id}"`, 'danger')] : [])])}
+  </div>
+  <div class="ctop">
+    <div class="ctotal"><span>📒 ${esc(c.name)}</span><b class="amber">${money(c.balance)}</b><small>બાકી${c.phone ? ` • <a href="tel:${esc(c.phone)}">📞 ${esc(c.phone)}</a>` : ''}</small></div>
+    <div class="cbtns noprint">${btn('＋ ઉધાર ઉમેરો', 'credit-new', 'primary', `data-id="${c.id}"`)}${btn('💵 પૈસા મળ્યા', 'credit-receipt', 'secondary', `data-id="${c.id}"`)}</div>
+  </div>
+  <div class="clist">${entries.length ? entries.map((e) => `
+    <div class="ecard ${e.kind}">
+      <div class="ehead"><span class="edate">${gDate(e.entry_date)}</span>
+        <span class="eamt ${e.kind === 'credit' ? '' : 'green'}">${e.kind === 'credit' ? 'ઉધાર ' : 'મળ્યા '}<b>${money(e.amount)}</b></span>
+        ${canWrite() ? kebab([kItem('✏️ સુધારો', 'credit-edit', `data-id="${e.id}"`), kItem('🗑️ કાઢી નાખો', 'credit-delete', `data-id="${e.id}"`, 'danger')]) : ''}</div>
+      <div class="ebody">${e.kind === 'credit' ? e.lines.map((l) => `<div>${esc(l.item)} <span class="muted">${num(l.qty)} kg × ${money(l.rate)}</span> = <b>${money(l.amount)}</b></div>`).join('') : '<span class="green">💵 પૈસા મળ્યા</span>'}
+        ${e.note ? `<div><small class="muted">${esc(e.note)}</small></div>` : ''}</div>
+      <div class="ebal">બાકી <b class="amber">${money(e.balance)}</b></div>
+    </div>`).join('') : '<div class="empty">કોઈ એન્ટ્રી નથી</div>'}</div>
+  <p class="balance">કુલ ઉધાર ${money(c.credit)} • મળેલ ${money(c.received)} • બાકી <span class="amber">${money(c.balance)}</span></p>`;
 }
 
 function namesList() {
