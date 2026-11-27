@@ -343,3 +343,8 @@ body.style-list .ebal{display:none}
 }
 .stylebtn{white-space:nowrap}
 body.style-list .ctotal,body.style-list .cbtns{flex:none}
+
+/* ખરીદી bill cards: ⋯ in the top-right corner */
+.record{position:relative}
+.record .recside .rowactions.hasmenu{position:absolute;top:8px;right:8px}
+.record.recmenu .recmain{padding-right:48px}

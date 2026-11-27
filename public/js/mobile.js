@@ -8,6 +8,7 @@ function labelTable(t) {
   const heads = [...t.querySelectorAll(':scope > thead th')].map((th) => th.textContent.trim());
   t.dataset.mob = '1';
   if (heads.length < 4) return;
+  if (t.closest('.report')) return; // રિપોર્ટ page keeps its table layout (owner's choice)
   t.classList.add('mob');
   t.closest('.tablewrap')?.classList.add('mobwrap');
   for (const tr of t.querySelectorAll(':scope > tbody > tr, :scope > tfoot > tr')) {
@@ -41,6 +42,7 @@ function toMenu(group) {
   group.appendChild(d);
   group.classList.add('hasmenu');
   group.closest('td')?.classList.add('mobmenu');
+  group.closest('.record')?.classList.add('recmenu');
 }
 
 function apply(root) {
