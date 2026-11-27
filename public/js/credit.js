@@ -18,7 +18,7 @@ export async function creditPage(root) {
     <p class="note">ગ્રાહકના નામ પર ક્લિક કરો — તારીખ પ્રમાણે બધી વસ્તુ દેખાશે. જેનું ઉધાર પૂરું ચૂકવાઈ ગયું હોય તે અહીં દેખાતા નથી.</p></div>
   <div class="grid">${metric('કુલ ઉધાર બાકી', money(s.total), 'amber', `${s.customers.length} ગ્રાહક`)}</div>
   <div class="card">${table(['ગ્રાહક', 'છેલ્લું ઉધાર', 'ઉધાર', 'મળેલ', 'બાકી', ''],
-    s.customers.map((c) => `<tr><td><button class="linkbtn" data-action="credit-open" data-id="${c.id}"><b>${esc(c.name)}</b></button></td><td>${c.last_credit ? gDate(c.last_credit) : ''}</td><td>${money(c.credit)}</td><td>${money(c.received)}</td><td class="amber"><b>${money(c.balance)}</b></td>
+    s.customers.map((c) => `<tr><td><button class="linkbtn" data-action="credit-open" data-id="${c.id}"><b>${esc(c.name)}</b></button>${c.phone ? `<br><a class="muted small" href="tel:${esc(c.phone)}">📞 ${esc(c.phone)}</a>` : ''}</td><td>${c.last_credit ? gDate(c.last_credit) : ''}</td><td>${money(c.credit)}</td><td>${money(c.received)}</td><td class="amber"><b>${money(c.balance)}</b></td>
       <td><div class="rowactions"><button class="btn light small" data-action="credit-open" data-id="${c.id}">📒 જુઓ</button>${btn('＋ ઉધાર', 'credit-new', 'light small', `data-id="${c.id}"`)}${btn('💵 મળ્યા', 'credit-receipt', 'secondary small', `data-id="${c.id}"`)}</div></td></tr>`),
     { empty: 'કોઈ ગ્રાહકનું ઉધાર બાકી નથી' })}</div>`;
   state.creditNames = s.names;
@@ -27,8 +27,8 @@ export async function creditPage(root) {
 async function customerLedger(root, id) {
   ledger = await get(`/credit/customers/${id}`);
   const { customer: c, entries } = ledger;
-  root.innerHTML = `<div class="pagehead"><div><h2>📒 ${esc(c.name)} — ઉધાર ખાતું</h2><div class="sub">બાકી: <b class="amber">${money(c.balance)}</b></div></div>
-    <div class="actions noprint"><button class="btn light" data-action="credit-back">◀ બધા ગ્રાહક</button>${btn('✏️ નામ બદલો', 'credit-rename', 'light', `data-id="${c.id}"`)}${btn('🗑️ ગ્રાહક કાઢો', 'credit-cust-delete', 'danger', `data-id="${c.id}"`)}<button class="btn light" data-action="print">🖨️ પ્રિન્ટ</button></div></div>
+  root.innerHTML = `<div class="pagehead"><div><h2>📒 ${esc(c.name)} — ઉધાર ખાતું</h2><div class="sub">બાકી: <b class="amber">${money(c.balance)}</b>${c.phone ? ` • <a href="tel:${esc(c.phone)}">📞 ${esc(c.phone)}</a>` : ''}</div></div>
+    <div class="actions noprint"><button class="btn light" data-action="credit-back">◀ બધા ગ્રાહક</button>${btn('✏️ નામ / મોબાઇલ બદલો', 'credit-rename', 'light', `data-id="${c.id}"`)}${btn('🗑️ ગ્રાહક કાઢો', 'credit-cust-delete', 'danger', `data-id="${c.id}"`)}<button class="btn light" data-action="print">🖨️ પ્રિન્ટ</button></div></div>
   <div class="card noprint"><div class="actions">${btn('＋ ઉધાર ઉમેરો', 'credit-new', 'primary', `data-id="${c.id}"`)}${btn('💵 પૈસા મળ્યા', 'credit-receipt', 'secondary', `data-id="${c.id}"`)}</div></div>
   <div class="card">${table(['વસ્તુ', 'તારીખ', 'ઉધાર', 'મળેલ', 'બાકી', ''],
     entries.map((e) => `<tr>
@@ -65,7 +65,8 @@ export async function creditForm(customerId = null, rec = null) {
     title: rec ? `✏️ ઉધાર સુધારો — ${esc(fixed)}` : fixed ? `＋ ઉધાર — ${esc(fixed)}` : '＋ નવું ઉધાર', wide: true,
     body: `<div class="formgrid">
       ${field('ગ્રાહકનું નામ', 'customer', { value: fixed, attrs: `required maxlength="80" autocomplete="off" list="custList" ${fixed ? 'readonly' : ''}` })}
-      ${field('તારીખ', 'entry_date', { type: 'date', value: rec?.entry_date || state.date, attrs: `required max="${state.meta.today}"` })}</div>
+      ${field('તારીખ', 'entry_date', { type: 'date', value: rec?.entry_date || state.date, attrs: `required max="${state.meta.today}"` })}
+      ${!fixed && !rec ? field('મોબાઇલ નંબર (વૈકલ્પિક — નવા ગ્રાહક માટે)', 'customer_phone', { type: 'tel', attrs: 'inputmode="numeric" maxlength="14" autocomplete="off" placeholder="10 અંક"' }) : ''}</div>
       <h4 class="formsub">વસ્તુઓ</h4><div id="lines">${rec ? rec.lines.map((l, i) => itemRow(i, l)).join('') : itemRow(0)}</div>
       <button type="button" class="btn secondary small" data-add-line>＋ બીજી વસ્તુ ઉમેરો</button>
       <div class="billtotal">કુલ ઉધાર: <b data-total>${money(rec?.amount || 0)}</b></div>
@@ -106,7 +107,8 @@ export async function creditForm(customerId = null, rec = null) {
         toast(`ઉધાર સુધાર્યું — ${money(out.amount)}`);
         return out;
       }
-      if (customerId) body.customer_id = customerId; else body.customer = form.customer.value.trim();
+      if (customerId) body.customer_id = customerId;
+      else { body.customer = form.customer.value.trim(); if (form.customer_phone?.value.trim()) body.customer_phone = form.customer_phone.value.trim(); }
       const out = await post('/credit', body);
       state.creditNames = null;
       toast(`ઉધાર નોંધાયું — ${money(out.amount)}`);
@@ -164,11 +166,12 @@ export const creditActions = {
   async 'credit-rename'(el, render) {
     const c = ledger?.customer; if (!c) return;
     const out = await openModal({
-      title: '✏️ ગ્રાહકનું નામ બદલો',
-      body: `<div class="formgrid one">${field('નવું નામ', 'name', { value: c.name, attrs: 'required maxlength="80" autocomplete="off"' })}</div>`,
-      async onSubmit(form) { return patch(`/credit/customers/${c.id}`, { name: form.name.value.trim() }); },
+      title: '✏️ ગ્રાહકનું નામ / મોબાઇલ બદલો',
+      body: `<div class="formgrid one">${field('નામ', 'name', { value: c.name, attrs: 'required maxlength="80" autocomplete="off"' })}
+        ${field('મોબાઇલ નંબર (વૈકલ્પિક)', 'phone', { type: 'tel', value: c.phone || '', attrs: 'inputmode="numeric" maxlength="14" autocomplete="off" placeholder="10 અંક — ખાલી રાખી શકાય"' })}</div>`,
+      async onSubmit(form) { return patch(`/credit/customers/${c.id}`, { name: form.name.value.trim(), phone: form.phone.value.trim() }); },
     });
-    if (out) { state.creditNames = null; toast('નામ બદલાયું'); render(); }
+    if (out) { state.creditNames = null; toast('સેવ થયું'); render(); }
   },
   async 'credit-cust-delete'(el, render) {
     const c = ledger?.customer; if (!c) return;
