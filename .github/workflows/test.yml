@@ -26,3 +26,33 @@ jobs:
           node-version: 22
       - run: npm ci || npm install
       - run: npm test
+
+  # v12.4: real-browser check of the back button
+  e2e-back:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: cms_e2e
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:test@localhost:5432/cms_e2e?sslmode=disable
+      SETUP_CODE: e2e-setup-code-123
+      PORT: '3000'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci || npm install
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: npm run migrate
+      - run: (npm run dev > dev.log 2>&1 &) && sleep 4 && curl -sf http://localhost:3000/ > /dev/null
+      - run: BASE=http://localhost:3000 node test/e2e/back-nav.mjs
+      - if: failure()
+        run: tail -50 dev.log

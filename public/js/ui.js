@@ -79,6 +79,26 @@ let modalBusy = false;
  * Open a form dialog. onSubmit(form) may throw an ApiError → shown in the dialog, which stays open
  * so nothing typed is lost. Resolves with onSubmit's result, or null if cancelled.
  */
+// v12.4: the phone's back button closes an open form first (one step back) instead of leaving the app.
+// Opening a form adds one step to the browser history; closing it by its own buttons removes that step again.
+let modalEntry = false, skipPop = false;
+function modalStepOpen() {
+  if (!modalEntry) { history.pushState({ cmsModal: 1 }, '', location.href); modalEntry = true; }
+}
+/** Called on every back press (popstate). Returns true when the press was used up by a form. */
+export function backHandledByModal() {
+  if (skipPop) { skipPop = false; return true; }
+  if (modalEntry) {
+    modalEntry = false;
+    if ($('#modal').open) $('#modalCancel').click(); // same as pressing રદ કરો / બંધ કરો
+    return true;
+  }
+  return false;
+}
+$('#modal')?.addEventListener('close', () => setTimeout(() => {
+  if (!$('#modal').open && modalEntry) { modalEntry = false; skipPop = true; history.back(); }
+}, 0));
+
 export function openModal({ title, body, saveLabel = 'સેવ કરો', onSubmit, wide = false, onOpen, readOnly = false }) {
   const dlg = $('#modal');
   // Fresh form node each time so listeners from a previous dialog never leak into this one.
@@ -120,6 +140,7 @@ export function openModal({ title, body, saveLabel = 'સેવ કરો', onSu
     $('#modalCancel').onclick = (e) => { e.preventDefault(); dlg.close(); resolve(null); };
     dlg.oncancel = () => resolve(null);
     dlg.showModal();
+    modalStepOpen();
     $('.modaltitle', form)?.focus({ preventScroll: true });
     if (onOpen) onOpen(form);
     // computer screens: cursor in the first box (never a date box). Phones: nothing opens until tapped.

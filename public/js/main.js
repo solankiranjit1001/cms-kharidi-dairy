@@ -1,5 +1,5 @@
 // App shell: login, navigation, shared work date, and click-action routing.
-import { $, $$, esc, field, toast, askReason, addDays, gDate } from './ui.js';
+import { $, $$, esc, field, toast, askReason, addDays, gDate, backHandledByModal } from './ui.js';
 import { get, post, del, ApiError } from './api.js';
 import { state, reloadMeta, ROLE_LABEL } from './state.js';
 import { FORMS } from './forms.js';
@@ -61,10 +61,15 @@ async function draw() {
   }
 }
 
-function go(page) {
+// v12.4: every page change is one step in the history, so the phone's back button goes one step back
+function go(page, fromHistory = false) {
   state.page = PAGES[page] ? page : 'home';
   $$('#nav button').forEach((b) => b.classList.toggle('active', b.dataset.page === state.page)); // instant highlight
-  if (location.hash !== '#' + state.page) history.replaceState(null, '', '#' + state.page);
+  if (location.hash !== '#' + state.page) {
+    if (fromHistory) history.replaceState(history.state, '', '#' + state.page);
+    else history.pushState({ cmsPage: 1 }, '', '#' + state.page);
+  }
+  const back = $('#backBtn'); if (back) back.hidden = state.page === 'home';
   render();
   window.scrollTo(0, 0);
 }
@@ -116,8 +121,27 @@ async function start() {
   $('#workDate').max = state.meta.today;
   renderNav();
   shell(true);
-  go((location.hash || '#home').slice(1));
+  go((location.hash || '#home').slice(1), true);
+  // the first step is marked, and one extra step sits on top of it: the first back press there
+  // only says "press again to close", the next one closes the app
+  if (!history.state?.cmsGuard) {
+    history.replaceState({ cmsBase: 1 }, '', location.href);
+    history.pushState({ cmsGuard: 1 }, '', location.href);
+  }
 }
+
+window.addEventListener('popstate', (e) => {
+  if (!state.user) return;
+  if (backHandledByModal()) return;
+  if (e.state?.cmsBase) toast('એપ બંધ કરવા ફરી પાછળ દબાવો', 'warn');
+  const p = location.hash.slice(1) || 'home';
+  if (p !== state.page) go(p, true);
+});
+// on-screen ← પાછળ button: same as the phone's back button
+$('#backBtn')?.addEventListener('click', () => {
+  if (history.state?.cmsBase || history.state?.cmsGuard) go('home');
+  else history.back();
+});
 
 // ---------- actions ----------
 async function reloadAfter(promise) {
@@ -202,7 +226,7 @@ $('#workDate').addEventListener('change', (e) => setDate(e.target.value));
 $('#prevDay').addEventListener('click', () => setDate(addDays(state.date, -1)));
 $('#nextDay').addEventListener('click', () => setDate(addDays(state.date, 1)));
 $('#todayBtn').addEventListener('click', () => setDate(state.meta.today));
-window.addEventListener('hashchange', () => { if (state.user) go(location.hash.slice(1)); });
+window.addEventListener('hashchange', () => { const p = location.hash.slice(1) || 'home'; if (state.user && p !== state.page) go(p, true); });
 window.addEventListener('cms:unauthorized', () => { if (state.user) { state.user = null; toast('સત્ર પૂરું થયું — ફરી લોગિન કરો', 'warn'); showLogin(); } });
 
 function netStatus() {

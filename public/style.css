@@ -230,3 +230,7 @@ body.netbusy::before{opacity:1;animation:loadbar 1.2s ease-in-out infinite}
 #splash.hide{opacity:0;pointer-events:none}
 #splash .bg{position:absolute;inset:-40px;background:url(/mataji.jpg) center/cover no-repeat;filter:blur(24px) brightness(.55)}
 #splash img{position:relative;width:100%;height:100%;object-fit:contain}
+
+/* v12.4: on-screen back button (hidden on Home) */
+.backbtn{font-weight:700;margin-right:6px;white-space:nowrap}
+.backbtn[hidden]{display:none}
