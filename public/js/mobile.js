@@ -31,7 +31,13 @@ function toMenu(group) {
   d.className = 'kebab noprint';
   d.innerHTML = '<summary aria-label="વધુ">⋯</summary><div class="kmenu"></div>';
   const menu = d.lastElementChild;
-  for (const b of btns) { b.classList.add('kitem'); menu.appendChild(b); }
+  for (const b of btns) {
+    b.classList.add('kitem');
+    // icon-only buttons (💳 📩 👥 ✏️) get their name next to the icon inside the menu
+    const t = b.textContent.trim(), name = b.getAttribute('title');
+    if (name && !/[\u0A80-\u0AFFa-zA-Z]/.test(t)) b.textContent = `${t} ${name}`;
+    menu.appendChild(b);
+  }
   group.appendChild(d);
   group.classList.add('hasmenu');
   group.closest('td')?.classList.add('mobmenu');
