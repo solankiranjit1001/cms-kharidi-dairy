@@ -97,7 +97,8 @@ export async function diarySheet(date) {
     get(`/dashboard?date=${d}`), get(`/records/purchases?date=${d}`), get(`/records/expenses?date=${d}`), get(`/records/payments?date=${d}`),
     get(`/credit/day?date=${d}`).catch(() => ({ entries: [], credit: '0', received: '0' }))]);
   const y = dash.diary;
-  const blank = (n, cols) => Array.from({ length: Math.max(0, n) }, () => `<tr class="blankrow">${'<td>&nbsp;</td>'.repeat(cols)}</tr>`).join('');
+  // v12.7: no empty handwriting rows any more (owner's request) — tables show only real entries
+  const blank = () => '';
   const purRows = pur.flatMap((p) => p.lines.map((l) => `<tr><td>${esc(p.trader_name)}</td><td>${esc(l.vegetable)}</td><td>${l.mudda ?? ''}</td><td>${num(l.qty)} ${esc(l.unit)}</td><td>${money(l.rate)}${l.commission_excl ? ` +${l.commission_pct || 6}%` : ''}</td><td>${money(l.amount)}</td></tr>`));
   const totKg = pur.reduce((a, p) => a + p.lines.reduce((b, l) => b + Number(l.qty), 0), 0);
   const totMudda = pur.reduce((a, p) => a + p.lines.reduce((b, l) => b + (Number(l.mudda) || 0), 0), 0);
