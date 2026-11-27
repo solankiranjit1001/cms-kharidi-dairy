@@ -234,3 +234,9 @@ body.netbusy::before{opacity:1;animation:loadbar 1.2s ease-in-out infinite}
 /* v12.4: on-screen back button (hidden on Home) */
 .backbtn{font-weight:700;margin-right:6px;white-space:nowrap}
 .backbtn[hidden]{display:none}
+/* v12.5: suggestion list under a box (instead of the strip above the phone keyboard) */
+.field.hassuggest{position:relative}
+.suggestbox{position:absolute;left:0;right:0;top:100%;z-index:50;margin-top:2px;background:#fff;border:1px solid #cfd8cf;border-radius:10px;box-shadow:0 8px 22px rgba(0,0,0,.16);max-height:240px;overflow-y:auto}
+.suggestopt{display:block;width:100%;text-align:left;padding:11px 14px;border:0;border-bottom:1px solid #eef1ee;background:#fff;font-size:16px;cursor:pointer}
+.suggestopt:last-child{border-bottom:0}
+.suggestopt:active,.suggestopt:hover{background:#e9f5ec}
