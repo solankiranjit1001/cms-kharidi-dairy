@@ -209,3 +209,14 @@ document.addEventListener('click', (e) => {
     if (!d.contains(e.target) || e.target.closest('.kitem')) d.open = false;
   }
 }, true);
+// v12.6: a ⋯ menu always opens fully on the screen (left/right edge, or upwards near the bottom)
+document.addEventListener('toggle', (e) => {
+  const d = e.target;
+  if (!d.matches?.('details.kebab') || !d.open) return;
+  const m = d.querySelector('.kmenu'); if (!m) return;
+  m.style.left = ''; m.style.right = ''; m.style.top = ''; m.style.bottom = '';
+  let r = m.getBoundingClientRect();
+  if (r.left < 8) { m.style.right = 'auto'; m.style.left = '0'; r = m.getBoundingClientRect(); }
+  if (r.right > window.innerWidth - 8) { m.style.left = 'auto'; m.style.right = '0'; }
+  if (r.bottom > window.innerHeight - 8 && r.top - r.height - 50 > 0) { m.style.top = 'auto'; m.style.bottom = '44px'; }
+}, true);

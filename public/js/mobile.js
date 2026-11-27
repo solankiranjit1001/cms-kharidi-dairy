@@ -18,6 +18,7 @@ function labelTable(t) {
       col += Number(td.getAttribute('colspan') || 1);
     }
     tr.firstElementChild?.classList.add('mobtitle');
+    if ([...tr.children].every((td) => td.classList.contains('mobempty'))) tr.classList.add('mobemptyrow'); // blank lines for writing by hand
   }
 }
 
