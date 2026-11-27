@@ -30,6 +30,8 @@ jobs:
   # v12.4: real-browser check of the back button
   e2e-back:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     timeout-minutes: 15
     services:
       postgres:
@@ -55,11 +57,11 @@ jobs:
       - run: (npm run dev > dev.log 2>&1 &) && sleep 4 && curl -sf http://localhost:3000/ > /dev/null
       - run: BASE=http://localhost:3000 node test/e2e/back-nav.mjs
       - run: BASE=http://localhost:3000 SHOTS=shots node test/e2e/mobile-shots.mjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: phone-screenshots
-          path: shots/
-          retention-days: 7
+      - name: Save phone screenshots to branch phone-shots (for checking the layout)
+        if: always() && github.ref != 'refs/heads/main'
+        run: |
+          cd shots && git init -q && git checkout -q -b phone-shots && git add -A
+          git -c user.name=ci -c user.email=ci@local commit -q -m "phone screenshots ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" phone-shots
       - if: failure()
         run: tail -50 dev.log
