@@ -33,14 +33,14 @@ await back(); assert.equal(await pageNow(), '#purchase', 'back 1 → previous pa
 await back(); assert.equal(await pageNow(), '#home', 'back 2 → home');
 
 // a form: back closes only the form
+await p.click('#nav [data-page=purchase]'); await p.waitForTimeout(300);
 await p.click('[data-action=new][data-type=purchases]');
 await p.waitForFunction(() => document.querySelector('#modal').open);
 await back();
 assert.equal(await modalOpen(), false, 'back closes the form');
-assert.equal(await pageNow(), '#home', 'still on the same page');
+assert.equal(await pageNow(), '#purchase', 'still on the same page');
 
 // form closed with its own રદ કરો button: no extra step left behind
-await p.click('#nav [data-page=purchase]'); await p.waitForTimeout(300);
 await p.click('[data-action=new][data-type=purchases]');
 await p.waitForFunction(() => document.querySelector('#modal').open);
 await p.click('#modalCancel'); await p.waitForTimeout(400);
