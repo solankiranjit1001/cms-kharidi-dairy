@@ -1,5 +1,5 @@
 // Screens. Every number shown comes from the server's saved records.
-import { $, esc, money, num, qty, gDate, weekday, addDays, table, metric, dateTime, field, numField, openModal, toast, selectField } from './ui.js';
+import { $, esc, money, num, qty, gDate, weekday, addDays, table, metric, dateTime, field, numField, openModal, toast, selectField, kebab, kItem } from './ui.js';
 import { get, put, post, patch, qs } from './api.js';
 import { state, canWrite, isOwner } from './state.js';
 import { TYPE_LABEL } from './forms.js';
@@ -263,18 +263,51 @@ export async function closingDialog() {
 }
 
 // ================= TRADERS =================
+// v12.6: same phone-first layout as ઉધાર — total box, big buttons, search, one card per vepari with a ⋯ menu
 export async function traders(root) {
   const [bal, pays] = await Promise.all([get(`/traders${qs({ asOf: state.date })}`), get(`/records/payments${qs({ date: state.date })}`)]);
   const due = bal.reduce((a, b) => a + Math.max(0, Number(b.balance)), 0);
-  root.innerHTML = `${head('વેપારી હિસાબ', 'તારીખ સુધીની બાકી')}
-  <div class="card noprint"><div class="actions">${btn('＋ વેપારી ઉમેરો', 'trader-new')}${btn('💳 ચુકવણી', 'new', 'secondary', 'data-type="payments"')}${btn('↩️ માલ પરત', 'new', 'light', 'data-type="returns"')}${isOwner() ? btn('⚖️ ખાતા સુધારો', 'new', 'light', 'data-type="trader_adjustments"') : ''}</div>
-  <p class="note">બાકી = શરૂઆતની બાકી + ખરીદી − પરત − ચુકવણી ± માલિકે મંજૂર કરેલ સુધારો. માઇનસ બાકી = વેપારીને આપેલ એડવાન્સ.</p></div>
-  <div class="grid">${metric('કુલ બાકી', money(due), 'amber')}${metric('વેપારીઓ', bal.filter((b) => b.active).length)}${metric('આજની ચુકવણી', money(pays.reduce((a, p) => a + Number(p.amount), 0)), 'blue')}${metric('એડવાન્સ', money(bal.reduce((a, b) => a + Math.max(0, -Number(b.balance)), 0)), 'green')}</div>
-  <div class="card"><h3 class="sectiontitle">વેપારી મુજબ ખાતું</h3>${table(['વેપારી', 'ફોન', 'શરૂઆત', 'ખરીદી', 'પરત', 'ચુકવણી', 'સુધારો', 'બાકી', ''],
-    bal.map((t) => `<tr${t.active ? '' : ' class="voided"'}><td><b>${esc(t.name)}</b>${t.active ? '' : ' <span class="pill">બંધ</span>'}</td><td>${t.phone ? `<a href="tel:${esc(t.phone)}">${esc(t.phone)}</a>` : '—'}</td><td>${money(t.opening_balance)}</td><td>${money(t.purchases)}</td><td>${money(t.returns)}</td><td>${money(t.payments)}</td><td>${money(t.adjustments)}</td><td class="${Number(t.balance) > 0 ? 'amber' : 'green'}"><b>${money(t.balance)}</b></td>
-      <td><div class="rowactions"><button class="btn light small" data-action="statement" data-id="${t.id}">📒 ખાતું</button>${btn('💳', 'pay', 'secondary small', `data-trader="${t.id}" title="ચુકવણી"`)}${btn('📩', 'msg', 'light small', `data-type="traders" data-id="${t.id}" title="હિસાબનો મેસેજ"`)}${btn('👥', 'contacts', 'light small', `data-id="${t.id}" data-name="${esc(t.name)}" title="માણસો / મોબાઇલ"`)}${canWrite() ? `<button class="btn ghost small" data-action="trader-edit" data-id="${t.id}" title="વેપારી ફેરફાર">✏️</button>` : ''}</div></td></tr>`), { empty: 'હજુ કોઈ વેપારી નથી' })}</div>
-  <div class="card"><h3 class="sectiontitle">આજની ચુકવણીઓ</h3>${table(['વેપારી', 'રકમ', 'બિલ', 'નોંધ', ''],
-    pays.map((x) => `<tr${voidCls(x)}><td>${esc(x.trader_name)}${voidPill(x)}</td><td><b>${money(x.amount)}</b></td><td>${x.purchase_id ? '#' + x.purchase_id : '—'}</td><td>${esc(x.note || '')} ${by(x)}</td><td>${recActions('payments', x)}</td></tr>`))}</div>`;
+  const adv = bal.reduce((a, b) => a + Math.max(0, -Number(b.balance)), 0);
+  const paidToday = pays.filter((p) => !p.voided_at).reduce((a, p) => a + Number(p.amount), 0);
+  const list = [...bal].sort((a, b) => (b.active - a.active)); // closed vepari at the end
+  root.innerHTML = `<div class="pagehead"><div><h2>📒 વેપારી</h2><div class="sub">${gDate(state.date)} સુધીની બાકી • ${weekday(state.date)}</div></div>
+    <div class="actions noprint"><button class="btn light" data-action="print">🖨️ પ્રિન્ટ</button></div></div>
+  <div class="ctop">
+    <div class="ctotal"><span>કુલ બાકી (ચૂકવવાના)</span><b class="amber">${money(due)}</b>
+      <small>${bal.filter((b) => b.active).length} વેપારી • આજે ચૂકવ્યા ${money(paidToday)}${adv ? ` • એડવાન્સ ${money(adv)}` : ''}</small></div>
+    <div class="cbtns noprint">${btn('💳 ચુકવણી', 'new', 'primary', 'data-type="payments"')}${btn('＋ વેપારી ઉમેરો', 'trader-new', 'secondary')}</div>
+  </div>
+  ${canWrite() ? `<div class="morebtns noprint">${btn('↩️ માલ પરત', 'new', 'light small', 'data-type="returns"')}${isOwner() ? btn('⚖️ ખાતા સુધારો', 'new', 'light small', 'data-type="trader_adjustments"') : ''}</div>` : ''}
+  ${list.length > 5 ? `<input type="search" class="csearch noprint" id="trSearch" placeholder="🔍 વેપારીનું નામ / મોબાઇલ શોધો" autocomplete="off">` : ''}
+  <div class="clist" id="trCards">${list.length ? list.map((t) => {
+    const b = Number(t.balance);
+    return `<div class="ccard${t.active ? '' : ' closed'}" data-search="${esc((t.name + ' ' + (t.phone || '')).toLowerCase())}">
+      <div class="cmain" data-action="statement" data-id="${t.id}" role="button" tabindex="0">
+        <div class="cname">${esc(t.name)}${t.active ? '' : ' <span class="pill">બંધ</span>'}</div>
+        ${t.phone ? `<div class="cmeta">📞 ${esc(t.phone)}</div>` : ''}
+        <div class="cmeta">ખરીદી ${money(t.purchases)} • ચુકવણી ${money(t.payments)}${Number(t.returns) ? ` • પરત ${money(t.returns)}` : ''}</div>
+        ${Number(t.opening_balance) || Number(t.adjustments) ? `<div class="cmeta">${Number(t.opening_balance) ? `શરૂઆત ${money(t.opening_balance)}` : ''}${Number(t.opening_balance) && Number(t.adjustments) ? ' • ' : ''}${Number(t.adjustments) ? `સુધારો ${money(t.adjustments)}` : ''}</div>` : ''}
+      </div>
+      <div class="cside"><div class="cbal ${b > 0 ? 'amber' : 'green'}">${money(t.balance)}${b < 0 ? '<small class="advtag">એડવાન્સ</small>' : ''}</div>
+        ${kebab([kItem('📒 ખાતું જુઓ', 'statement', `data-id="${t.id}"`),
+          canWrite() ? kItem('💳 ચુકવણી', 'pay', `data-trader="${t.id}"`) : '',
+          canWrite() ? kItem('📩 હિસાબનો મેસેજ', 'msg', `data-type="traders" data-id="${t.id}"`) : '',
+          t.phone ? `<a class="kitem" href="tel:${esc(t.phone)}">📞 ફોન કરો</a>` : '',
+          canWrite() ? kItem('👥 માણસો / મોબાઇલ', 'contacts', `data-id="${t.id}" data-name="${esc(t.name)}"`) : '',
+          canWrite() ? kItem('✏️ વેપારી ફેરફાર', 'trader-edit', `data-id="${t.id}"`) : ''])}</div>
+    </div>`;
+  }).join('') : '<div class="empty">હજુ કોઈ વેપારી નથી</div>'}</div>
+  <p class="note">વેપારીના નામ પર દબાવો — તેનું આખું ખાતું દેખાશે. બાકી = શરૂઆત + ખરીદી − પરત − ચુકવણી ± સુધારો. લીલી (માઇનસ) બાકી = વેપારીને આપેલ એડવાન્સ.</p>
+  <h3 class="sectiontitle">આજની ચુકવણીઓ — ${gDate(state.date)}</h3>
+  <div class="clist">${pays.length ? pays.map((x) => `
+    <div class="ecard receipt${x.voided_at ? ' voided' : ''}">
+      <div class="ehead"><span class="edate">${esc(x.trader_name)}</span>
+        <span class="eamt green"><b>${money(x.amount)}</b></span>${recActions('payments', x)}</div>
+      <div class="ebody">${x.purchase_id ? `બિલ #${x.purchase_id}` : 'ખાતામાં'}${x.method ? ` • ${esc(x.method)}` : ''}${x.note ? ` • ${esc(x.note)}` : ''}${voidPill(x)}</div>
+      <div class="ebal">${by(x)}</div>
+    </div>`).join('') : '<div class="empty">આ દિવસે કોઈ ચુકવણી નથી</div>'}</div>`;
+  const sb = root.querySelector('#trSearch');
+  if (sb) sb.addEventListener('input', () => { const v = sb.value.trim().toLowerCase(); for (const el of root.querySelectorAll('#trCards .ccard')) el.hidden = !!v && !el.dataset.search.includes(v); });
 }
 
 export async function statementDialog(id) {

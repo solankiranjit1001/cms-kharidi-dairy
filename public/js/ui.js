@@ -220,3 +220,7 @@ document.addEventListener('toggle', (e) => {
   if (r.right > window.innerWidth - 8) { m.style.left = 'auto'; m.style.right = '0'; }
   if (r.bottom > window.innerHeight - 8 && r.top - r.height - 50 > 0) { m.style.top = 'auto'; m.style.bottom = '44px'; }
 }, true);
+
+// v12.6: ⋯ menu helpers shared by ઉધાર and વેપારી pages
+export const kebab = (items) => `<details class="kebab noprint"><summary aria-label="વધુ">⋯</summary><div class="kmenu">${items.filter(Boolean).join('')}</div></details>`;
+export const kItem = (label, action, attrs = '', cls = '') => `<button type="button" class="kitem ${cls}" data-action="${action}" ${attrs}>${label}</button>`;

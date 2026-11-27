@@ -307,3 +307,11 @@ body.netbusy::before{opacity:1;animation:loadbar 1.2s ease-in-out infinite}
 #toast{visibility:hidden;transition:transform .25s,visibility 0s linear .25s}
 #toast.show{visibility:visible;transition:transform .25s}
 @media (max-width:700px){table.mob tr.mobemptyrow{display:none}}
+
+/* v12.6: વેપારી page (same cards as ઉધાર) */
+.morebtns{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 10px}
+.ccard.closed{opacity:.6}
+.cbal{text-align:right}
+.advtag{display:block;font-size:11px;font-weight:700;color:#2e7d4f}
+.ecard.voided{opacity:.55}
+.ehead .rowactions{margin-left:4px}

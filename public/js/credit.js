@@ -1,5 +1,5 @@
 // ઉધાર — credit given to our customers. Separate book: not part of the day result or any other report.
-import { $, $$, esc, money, num, gDate, table, metric, field, numField, openModal, toast, cleanNum } from './ui.js';
+import { $, $$, esc, money, num, gDate, table, metric, field, numField, openModal, toast, cleanNum, kebab, kItem } from './ui.js';
 import { get, post, patch, del, uuid } from './api.js';
 import { state, canWrite } from './state.js';
 
@@ -11,8 +11,6 @@ const focusWide = (el) => { if (el && window.matchMedia('(min-width: 700px)').ma
 const btn = (label, action, cls = 'primary', extra = '') => (canWrite() ? `<button class="btn ${cls}" data-action="${action}" ${extra}>${label}</button>` : '');
 
 // v12.6: phone-first layout — one card per customer / entry, and all row buttons inside one ⋯ menu
-const kebab = (items) => `<details class="kebab noprint"><summary aria-label="વધુ">⋯</summary><div class="kmenu">${items.join('')}</div></details>`;
-const kItem = (label, action, attrs = '', cls = '') => `<button type="button" class="kitem ${cls}" data-action="${action}" ${attrs}>${label}</button>`;
 
 export async function creditPage(root) {
   if (openCustomer) return customerLedger(root, openCustomer);
