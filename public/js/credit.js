@@ -57,6 +57,16 @@ function itemRow(i, l = {}) {
     <button type="button" class="btn light small removeline" data-remove-line title="પંક્તિ કાઢો">✕</button></div>`;
 }
 
+/** v12.5: if the mobile already belongs to another customer, warn and save only after OK. Returns null when cancelled. */
+async function withDupPhoneWarning(body, send) {
+  try { return await send(); } catch (e) {
+    if (e.status !== 409 || !e.details?.dup_phone) throw e;
+    if (!window.confirm(`⚠️ ${e.message}\nછતાં સેવ કરવું છે?`)) return null;
+    body.allow_dup_phone = true;
+    return send();
+  }
+}
+
 export async function creditForm(customerId = null, rec = null) {
   await ensureNames();
   const cid = uuid();
@@ -109,7 +119,8 @@ export async function creditForm(customerId = null, rec = null) {
       }
       if (customerId) body.customer_id = customerId;
       else { body.customer = form.customer.value.trim(); if (form.customer_phone?.value.trim()) body.customer_phone = form.customer_phone.value.trim(); }
-      const out = await post('/credit', body);
+      const out = await withDupPhoneWarning(body, () => post('/credit', body));
+      if (!out) return false; // user chose not to save with a duplicate mobile
       state.creditNames = null;
       toast(`ઉધાર નોંધાયું — ${money(out.amount)}`);
       return out;
@@ -169,7 +180,10 @@ export const creditActions = {
       title: '✏️ ગ્રાહકનું નામ / મોબાઇલ બદલો',
       body: `<div class="formgrid one">${field('નામ', 'name', { value: c.name, attrs: 'required maxlength="80" autocomplete="off"' })}
         ${field('મોબાઇલ નંબર (વૈકલ્પિક)', 'phone', { type: 'tel', value: c.phone || '', attrs: 'inputmode="numeric" maxlength="14" autocomplete="off" placeholder="10 અંક — ખાલી રાખી શકાય"' })}</div>`,
-      async onSubmit(form) { return patch(`/credit/customers/${c.id}`, { name: form.name.value.trim(), phone: form.phone.value.trim() }); },
+      async onSubmit(form) {
+        const body = { name: form.name.value.trim(), phone: form.phone.value.trim() };
+        return (await withDupPhoneWarning(body, () => patch(`/credit/customers/${c.id}`, body))) || false;
+      },
     });
     if (out) { state.creditNames = null; toast('સેવ થયું'); render(); }
   },

@@ -37,6 +37,21 @@ test('optional mobile for udhar customers', async () => {
   r = await o.patch(`/credit/customers/${withPhone}`, { name: 'મહેશભાઈ પટેલ' });
   assert.equal(r.data.phone, '9876543210');
 
+  // duplicate mobile: warned (409) until the user says OK
+  r = await credit({ customer: 'બીજા મહેશભાઈ', customer_phone: '98765 43210' });
+  assert.equal(r.status, 409);
+  assert.equal(r.data.details.dup_phone, true);
+  assert.match(r.data.error, /મહેશભાઈ પટેલ/);
+  r = await credit({ customer: 'બીજા મહેશભાઈ', customer_phone: '9876543210', allow_dup_phone: true });
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  r = await o.patch(`/credit/customers/${noPhone}`, { name: 'રમીલાબેન', phone: '9876543210' });
+  assert.equal(r.status, 409);
+  r = await o.patch(`/credit/customers/${noPhone}`, { name: 'રમીલાબેન', phone: '9876543210', allow_dup_phone: true });
+  assert.equal(r.status, 200);
+  // saving his own number again is not a duplicate
+  r = await o.patch(`/credit/customers/${withPhone}`, { name: 'મહેશભાઈ પટેલ', phone: '9876543210' });
+  assert.equal(r.status, 200);
+
   // list shows the number
   const list = (await o.get('/credit')).data.customers;
   assert.equal(list.find((c) => c.id === withPhone).phone, '9876543210');
