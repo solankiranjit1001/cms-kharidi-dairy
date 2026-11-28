@@ -49,6 +49,12 @@ for (const pg of ['traders', 'credit', 'home', 'purchase']) {
   await p.waitForTimeout(1200);
   await p.screenshot({ path: `${SHOTS}/list-${pg}.png`, fullPage: true });
 }
+// narrow Android (360 px) report check
+await p.setViewportSize({ width: 360, height: 780 });
+await p.click('#nav [data-page=reports]'); await p.waitForTimeout(1200);
+await p.screenshot({ path: `${SHOTS}/reports-360.png`, fullPage: true });
+const repWide = await p.evaluate(() => [...document.querySelectorAll('.ds-part')].map((x) => x.scrollWidth - x.clientWidth).filter((n) => n > 0).length);
+console.log('report parts wider than 360px screen:', repWide);
 // is anything wider than the phone screen (sideways scrolling)?
 const wide = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 console.log('sideways overflow px:', wide, '| page errors:', errors.length ? errors.join(' | ') : 'none');

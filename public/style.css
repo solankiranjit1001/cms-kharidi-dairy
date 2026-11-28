@@ -361,3 +361,10 @@ dialog,#modalForm,#modalContent{max-width:100vw;overflow-x:hidden}
 /* no double-tap zoom on buttons and ⋯ (iPhone) */
 button,.btn,summary,a,.kitem,.suggestopt{touch-action:manipulation}
 @media(max-width:700px){.lineitem{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* v12.7.3: Android Chrome enlarges small table text on its own ("font boosting"); keep the report like on iPhone */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.diarysheet,.diarysheet *{-webkit-text-size-adjust:100%;text-size-adjust:100%;max-height:none}
+.ds-part td:nth-child(n+3),.ds-part th:nth-child(n+3){white-space:nowrap}
+.ds-part tfoot td{white-space:nowrap}
+@media (max-width:380px){.ds-part table{font-size:11px}.ds-part th,.ds-part td{padding:3px 4px}.diarysheet{padding:10px}}
+.ds-part{overflow-x:auto}
