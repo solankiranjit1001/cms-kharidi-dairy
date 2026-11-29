@@ -25,9 +25,9 @@ export async function creditPage(root) {
     <div class="ccard" data-search="${esc((c.name + ' ' + (c.phone || '')).toLowerCase())}">
       ${avatar(c.name)}<div class="cmain" data-action="credit-open" data-id="${c.id}" role="button" tabindex="0">
         <div class="cname">${esc(c.name)}</div>
-        ${c.last_credit ? `<div class="cmeta">છેલ્લું ઉધાર ${gDate(c.last_credit)}</div>` : ''}
+        <div class="cmeta">છેલ્લું ઉધાર: ${c.last_credit ? `<b>${money(c.last_credit_amount)}</b> — ${gDate(c.last_credit)}` : '—'}</div>
+        <div class="cmeta">છેલ્લે મળેલ: ${c.last_receipt ? `<b class="green">${money(c.last_receipt_amount)}</b> — ${gDate(c.last_receipt)}` : '—'}</div>
         ${c.phone ? `<div class="cmeta">📞 ${esc(c.phone)}</div>` : ''}
-        <div class="cmeta">ઉધાર ${money(c.credit)} • મળેલ ${money(c.received)}</div>
       </div>
       <div class="cside"><div class="cbal amber">${money(c.balance)}</div>
         ${kebab([kItem('📒 ખાતું જુઓ', 'credit-open', `data-id="${c.id}"`), ...(canWrite() ? [kItem('＋ ઉધાર', 'credit-new', `data-id="${c.id}"`), kItem('💵 પૈસા મળ્યા', 'credit-receipt', `data-id="${c.id}"`)] : []),

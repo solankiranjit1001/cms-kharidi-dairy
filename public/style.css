@@ -368,3 +368,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .ds-part tfoot td{white-space:nowrap}
 @media (max-width:380px){.ds-part table{font-size:11px}.ds-part th,.ds-part td{padding:3px 4px}.diarysheet{padding:10px}}
 .ds-part{overflow-x:auto}
+/* v12.8: list design shows the last-ઉધાર and last-received lines too */
+body.style-list .cmeta~.cmeta{display:block}
+body.style-list .cmeta~.cmeta~.cmeta{display:none}

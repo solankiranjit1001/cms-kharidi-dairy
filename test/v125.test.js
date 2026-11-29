@@ -52,6 +52,15 @@ test('optional mobile for udhar customers', async () => {
   r = await o.patch(`/credit/customers/${withPhone}`, { name: 'મહેશભાઈ પટેલ', phone: '9876543210' });
   assert.equal(r.status, 200);
 
+  // v12.8: last ઉધાર and last received, with that day's amount
+  await o.post('/credit', { client_id: uuid(), entry_date: '2026-11-21', kind: 'credit', customer_id: withPhone, lines: [{ item: 'ડુંગળી', qty: '2', rate: '30' }] }); // 60
+  await o.post('/credit', { client_id: uuid(), entry_date: '2026-11-21', kind: 'credit', customer_id: withPhone, lines: [{ item: 'બટાટા', qty: '1', rate: '40' }] }); // 40
+  await o.post('/credit', { client_id: uuid(), entry_date: '2026-11-20', kind: 'receipt', customer_id: withPhone, amount: '20' });
+  await o.post('/credit', { client_id: uuid(), entry_date: '2026-11-22', kind: 'receipt', customer_id: withPhone, amount: '25' });
+  const m = (await o.get('/credit')).data.customers.find((c) => c.id === withPhone);
+  assert.equal(m.last_credit, '2026-11-21'); assert.equal(m.last_credit_amount, '100.00');
+  assert.equal(m.last_receipt, '2026-11-22'); assert.equal(m.last_receipt_amount, '25.00');
+
   // list shows the number
   const list = (await o.get('/credit')).data.customers;
   assert.equal(list.find((c) => c.id === withPhone).phone, '9876543210');
