@@ -284,9 +284,9 @@ export async function traders(root) {
     return `<div class="ccard${t.active ? '' : ' closed'}" data-search="${esc((t.name + ' ' + (t.phone || '')).toLowerCase())}">
       ${avatar(t.name)}<div class="cmain" data-action="statement" data-id="${t.id}" role="button" tabindex="0">
         <div class="cname">${esc(t.name)}${t.active ? '' : ' <span class="pill">બંધ</span>'}</div>
+        <div class="cmeta">છેલ્લું બિલ: ${t.last_bill ? `<b>${money(t.last_bill_amount)}</b> — ${gDate(t.last_bill)}` : '—'}</div>
+        <div class="cmeta">છેલ્લી ચુકવણી: ${t.last_payment ? `<b class="green">${money(t.last_payment_amount)}</b> — ${gDate(t.last_payment)}` : '—'}</div>
         ${t.phone ? `<div class="cmeta">📞 ${esc(t.phone)}</div>` : ''}
-        <div class="cmeta">ખરીદી ${money(t.purchases)} • ચુકવણી ${money(t.payments)}${Number(t.returns) ? ` • પરત ${money(t.returns)}` : ''}</div>
-        ${Number(t.opening_balance) || Number(t.adjustments) ? `<div class="cmeta">${Number(t.opening_balance) ? `શરૂઆત ${money(t.opening_balance)}` : ''}${Number(t.opening_balance) && Number(t.adjustments) ? ' • ' : ''}${Number(t.adjustments) ? `સુધારો ${money(t.adjustments)}` : ''}</div>` : ''}
       </div>
       <div class="cside"><div class="cbal ${b > 0 ? 'amber' : 'green'}">${money(t.balance)}${b < 0 ? '<small class="advtag">એડવાન્સ</small>' : ''}</div>
         ${kebab([kItem('📒 ખાતું જુઓ', 'statement', `data-id="${t.id}"`),

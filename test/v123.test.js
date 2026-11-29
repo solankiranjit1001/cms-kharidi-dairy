@@ -36,6 +36,15 @@ test('edit vepari payment: amount and date change the khatu directly', async () 
   r = await o.patch(`/records/payments/${pid}`, { entry_date: '2026-11-10', trader_id: tid, purchase_id: bill, amount: '1001', method: 'રોકડ' });
   assert.equal(r.status, 400);
 
+  // v12.8: vepari card — last bill day total and last payment day
+  await o.post('/records/purchases', { client_id: uuid(), entry_date: '2026-11-12', trader_id: tid,
+    lines: [{ vegetable: 'બટાટા', qty: '10', rate: '10' }] }); // 100
+  await o.post('/records/purchases', { client_id: uuid(), entry_date: '2026-11-12', trader_id: tid,
+    lines: [{ vegetable: 'બટાટા', qty: '5', rate: '10' }] }); // 50
+  const tb = (await o.get('/traders')).data.find((t) => t.id === tid);
+  assert.equal(tb.last_bill, '2026-11-12'); assert.equal(tb.last_bill_amount, '150.00');
+  assert.equal(tb.last_payment, '2026-11-10'); assert.equal(tb.last_payment_amount, '1000.00');
+
   // latest payments list (home page) works without a date
   const last = (await o.get('/records/payments?limit=10')).data;
   assert.equal(last[0].id, pid);
