@@ -24,7 +24,7 @@ function reasonField() { return ''; }
 
 function voiceButton() {
   return voiceSupported()
-    ? `<div class="voicebar"><button type="button" class="btn voice small" data-voice>🎙️ બોલીને ભરો</button><small class="help">દા.ત. "ટામેટાં 50 કિલો 20 રૂપિયે" — સેવ પહેલાં વિગતો તપાસો.</small><div class="voiceout" hidden></div></div>`
+    ? `<div class="voicebar"><button type="button" class="btn voice" data-voice>🎙️ બોલીને ભરો</button><small class="help">દા.ત. "ટામેટાં 50 કિલો 20 રૂપિયે" — સેવ પહેલાં વિગતો તપાસો.</small><div class="voiceout" hidden></div></div>`
     : '';
 }
 
@@ -33,7 +33,7 @@ function bindVoice(form, apply) {
   if (!btn) return;
   btn.addEventListener('click', async () => {
     const out = $('.voiceout', form);
-    btn.disabled = true; btn.textContent = '🎙️ સાંભળું છું…';
+    btn.disabled = true; btn.textContent = '🔴 સાંભળું છું… હવે બોલો';
     try {
       const text = await listen();
       const p = parseSpoken(text, state.meta.vegetables.map((v) => v.name));

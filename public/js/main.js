@@ -55,6 +55,7 @@ async function draw() {
   try {
     await PAGES[page].render(root);
     viewCache.set(key, root.innerHTML);
+    saveView(page, root.innerHTML);
   } catch (e) {
     if (e instanceof ApiError && e.status === 401) return;
     root.innerHTML = `<div class="alert">⚠️ ${esc(e.message || 'માહિતી લાવી શકાઈ નહીં.')}<br><button class="btn light small" data-action="reload">ફરી પ્રયાસ કરો</button></div>`;
@@ -88,6 +89,7 @@ function renderNav() {
 // ---------- login / first setup ----------
 async function showLogin() {
   shell(false);
+  $('#app').classList.remove('refreshing');
   let status = { needsSetup: false, setupEnabled: false };
   try { status = await get('/auth/status'); } catch (e) { $('#app').innerHTML = `<div class="alert">${esc(e.message)}</div>`; return; }
   if (status.user) return start();
@@ -121,6 +123,9 @@ async function start() {
   state.date = state.date || state.meta.today;
   $('#workDate').value = state.date;
   $('#workDate').max = state.meta.today;
+  dayStamp = localDay();
+  seedSavedView();
+  updateDateWarn();
   renderNav();
   shell(true);
   go((location.hash || '#home').slice(1), true);
@@ -191,7 +196,7 @@ const ACTIONS = {
   'market-analyse': () => P.marketAnalyse(),
   'report-show': () => showReport(),
   'pin-change': () => S.pinDialog(),
-  async logout() { await post('/auth/logout').catch(() => {}); state.user = null; state.meta = null; viewCache.clear(); shownKey = null; showLogin(); },
+  async logout() { await post('/auth/logout').catch(() => {}); forgetView(); state.user = null; state.meta = null; viewCache.clear(); shownKey = null; showLogin(); },
   'user-new': () => reloadAfter(S.userDialog()),
   'user-edit': (el) => reloadAfter(S.userDialog(el.dataset.id)),
   'veg-new': () => reloadAfter(S.vegDialog()),
@@ -223,14 +228,52 @@ function setDate(d) {
   if (!d || d > state.meta.today) d = state.meta.today;
   state.date = d; $('#workDate').value = d;
   $('#dateLabel').textContent = d === state.meta.today ? 'આજે' : gDate(d);
+  updateDateWarn();
   render();
 }
+
+// v13.1: yellow banner when the chosen date is not today, so entries never go to an old date by mistake
+function updateDateWarn() {
+  const w = $('#dateWarn');
+  if (!w || !state.meta) return;
+  const off = state.date && state.date !== state.meta.today;
+  w.hidden = !off;
+  if (off) w.innerHTML = `<span>⚠️ આ આજની તારીખ નથી — ${esc(gDate(state.date))} ની એન્ટ્રી થશે</span><button type="button" class="btn small" id="dateWarnToday">આજે જાઓ</button>`;
+}
+document.addEventListener('click', (e) => { if (e.target.closest('#dateWarnToday')) setDate(state.meta.today); });
+
+// v13.1: app left open overnight — when it is opened on a new day, jump to the new today
+const localDay = () => new Date().toDateString();
+let dayStamp = null;
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState !== 'visible' || !state.user || !dayStamp || dayStamp === localDay()) return;
+  dayStamp = localDay();
+  try { await reloadMeta(); } catch { return; }
+  $('#workDate').max = state.meta.today;
+  viewCache.clear(); shownKey = null;
+  setDate(state.meta.today);
+});
+
+// v13.1: the last home screen is kept on the phone and shown at once (dimmed) on the next opening,
+// while fresh numbers load. Only today's home screen is kept; logout removes it.
+const VIEW_KEY = 'cmsLastHome';
+function saveView(page, html) {
+  if (page !== 'home' || state.date !== state.meta.today) return;
+  try { localStorage.setItem(VIEW_KEY, JSON.stringify({ u: state.user.id, d: state.date, html })); } catch { /* storage full: skip */ }
+}
+function seedSavedView() {
+  try {
+    const v = JSON.parse(localStorage.getItem(VIEW_KEY) || 'null');
+    if (v && v.u === state.user.id && v.d === state.meta.today && state.date === v.d) viewCache.set(`home|${v.d}`, v.html);
+  } catch { /* ignore */ }
+}
+function forgetView() { try { localStorage.removeItem(VIEW_KEY); } catch { /* ignore */ } }
 $('#workDate').addEventListener('change', (e) => setDate(e.target.value));
 $('#prevDay').addEventListener('click', () => setDate(addDays(state.date, -1)));
 $('#nextDay').addEventListener('click', () => setDate(addDays(state.date, 1)));
 $('#todayBtn').addEventListener('click', () => setDate(state.meta.today));
 window.addEventListener('hashchange', () => { const p = location.hash.slice(1) || 'home'; if (state.user && p !== state.page) go(p, true); });
-window.addEventListener('cms:unauthorized', () => { if (state.user) { state.user = null; toast('સત્ર પૂરું થયું — ફરી લોગિન કરો', 'warn'); showLogin(); } });
+window.addEventListener('cms:unauthorized', () => { forgetView(); if (state.user) { state.user = null; toast('સત્ર પૂરું થયું — ફરી લોગિન કરો', 'warn'); showLogin(); } });
 
 function netStatus() {
   const s = $('#syncStatus');
@@ -242,4 +285,5 @@ window.addEventListener('offline', netStatus);
 netStatus();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
-showLogin();
+// v13.1: go straight to the app (one server call less); the login screen comes only if not logged in
+start().catch(() => showLogin());

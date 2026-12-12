@@ -1,3 +1,6 @@
+/* v13.1: font served from our own site (no wait for Google) */
+@font-face{font-family:'Noto Sans Gujarati';font-style:normal;font-display:swap;font-weight:100 900;src:url(/fonts/noto-gujarati.woff2) format('woff2');unicode-range:U+0951-0952,U+0964-0965,U+0A80-0AFF,U+200C-200D,U+20B9,U+25CC,U+A830-A839}
+@font-face{font-family:'Noto Sans Gujarati';font-style:normal;font-display:swap;font-weight:100 900;src:url(/fonts/noto-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{--green:#00652c;--green2:#15803d;--amber:#b45309;--blue:#0369a1;--red:#dc2626;--bg:#fff8f5;--card:#fff;--ink:#1e1b19;--muted:#647067;--line:#e5ded9;--soft:#f3ece7}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -94,7 +97,11 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:12px}
 .lineamt output{display:block;min-height:48px;padding:12px 0;font-weight:700}
 .newveg{display:flex;gap:6px;align-items:center;margin-top:4px}
 .newveg select{min-height:38px;padding:4px 8px;width:auto}
-.voicebar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.voicebar{display:flex;flex-direction:column;gap:6px;align-items:stretch;margin-bottom:14px}
+/* v13.1: big voice button at the top of the form */
+.voicebar .btn.voice{width:100%;min-height:60px;font-size:20px;font-weight:700;border-radius:14px;background:#0369a1;color:#fff;box-shadow:0 2px 0 #075985}
+.voicebar .btn.voice:disabled{background:#dc2626;box-shadow:none;opacity:1}
+.voicebar .help{font-size:13px;text-align:center}
 .voiceout{width:100%;background:#e0f2fe;border-radius:10px;padding:10px;font-size:14px}
 .formerror{background:#fee2e2;color:#991b1b;border-radius:10px;padding:10px 12px;margin-top:10px;font-weight:600}
 .modalactions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;position:sticky;bottom:-22px;background:#fff;padding:10px 0 4px}
@@ -427,3 +434,8 @@ body.style-list .cmeta~.cmeta~.cmeta{display:none}
   .dlwd small{display:none}
   .dlsort{min-width:0;width:100%}
 }
+
+/* v13.1: warning when the chosen date is not today */
+.datewarn{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#fef3c7;border:2px solid #f59e0b;color:#78350f;border-radius:12px;padding:8px 12px;font-weight:700;font-size:15px}
+.datewarn .btn{min-height:40px;background:#b45309;color:#fff}
+.datewarn.inform{margin:-4px 0 10px}

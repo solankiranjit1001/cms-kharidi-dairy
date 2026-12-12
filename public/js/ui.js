@@ -99,6 +99,22 @@ $('#modal')?.addEventListener('close', () => setTimeout(() => {
   if (!$('#modal').open && modalEntry) { modalEntry = false; skipPop = true; history.back(); }
 }, 0));
 
+// v13.1: yellow warning inside a form when its date is not today (the date box's max is today)
+function watchFormDate(form) {
+  for (const inp of $$('input[type=date][name=entry_date]', form)) {
+    if (!inp.max) continue;
+    const warn = document.createElement('div');
+    warn.className = 'datewarn inform'; warn.setAttribute('role', 'alert');
+    (inp.closest('.field') || inp).after(warn);
+    const upd = () => {
+      const off = inp.value && inp.value !== inp.max;
+      warn.hidden = !off;
+      if (off) warn.textContent = `⚠️ આ આજની તારીખ નથી — આ એન્ટ્રી ${gDate(inp.value)} માં જશે`;
+    };
+    inp.addEventListener('input', upd); inp.addEventListener('change', upd); upd();
+  }
+}
+
 export function openModal({ title, body, saveLabel = 'સેવ કરો', onSubmit, wide = false, onOpen, readOnly = false }) {
   const dlg = $('#modal');
   // Fresh form node each time so listeners from a previous dialog never leak into this one.
@@ -144,6 +160,7 @@ export function openModal({ title, body, saveLabel = 'સેવ કરો', onSu
     modalStepOpen();
     $('.modaltitle', form)?.focus({ preventScroll: true });
     if (onOpen) onOpen(form);
+    watchFormDate(form);
     // computer screens: cursor in the first box (never a date box). Phones: nothing opens until tapped.
     const first = $('input:not([type=hidden]):not([readonly]):not([type=date]),select,textarea', form);
     if (first && window.matchMedia('(min-width: 700px)').matches) first.focus();

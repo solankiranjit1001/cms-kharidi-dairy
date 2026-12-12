@@ -8,11 +8,25 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700;800&display=swap">
+<link rel="preload" href="/fonts/noto-gujarati.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <title>CMS ખરીદી ડાયરી</title>
 <script type="module" src="/js/main.js"></script>
+<!-- v13.1: fetch all app files at once instead of one after another -->
+<link rel="modulepreload" href="/js/api.js">
+<link rel="modulepreload" href="/js/ui.js">
+<link rel="modulepreload" href="/js/state.js">
+<link rel="modulepreload" href="/js/suggest.js">
+<link rel="modulepreload" href="/js/mobile.js">
+<link rel="modulepreload" href="/js/forms.js">
+<link rel="modulepreload" href="/js/pages.js">
+<link rel="modulepreload" href="/js/reports.js">
+<link rel="modulepreload" href="/js/settings.js">
+<link rel="modulepreload" href="/js/credit.js">
+<link rel="modulepreload" href="/js/messages.js">
+<link rel="modulepreload" href="/js/homebook.js">
+<link rel="modulepreload" href="/js/analysis.js">
+<link rel="modulepreload" href="/js/market-ref.js">
 </head>
 <body>
 <div id="splash" hidden><div class="bg"></div><img src="/mataji.jpg" alt="માતાજી દર્શન"></div>
@@ -30,9 +44,11 @@
     <span id="dateLabel" class="muted"></span>
   </div>
   <span id="syncStatus"></span>
+  <div id="dateWarn" class="datewarn" role="alert" hidden></div>
 </div>
 <nav class="nav needauth" id="nav" hidden></nav>
 <main id="app"><div class="empty">લોડ થઈ રહ્યું છે…</div></main>
+<script src="/js/boot.js"></script>
 <footer class="noprint">CMS ખરીદી ડાયરી • બધો ડેટા સુરક્ષિત સર્વર પર સચવાય છે</footer>
 <dialog id="modal"><form method="dialog" id="modalForm" novalidate><div id="modalContent"></div>
   <div class="modalactions"><button class="btn light" id="modalCancel" type="button">રદ કરો</button><button class="btn primary" id="modalSave" type="submit">સેવ કરો</button></div></form></dialog>
