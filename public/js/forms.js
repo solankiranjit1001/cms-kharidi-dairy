@@ -25,9 +25,12 @@ function reasonField() { return ''; }
 // v13.1.2: the 🎙️ button always shows. Where the phone's speech service is blocked (e.g. installed app on
 // iPhone, some browsers, mic not allowed), it switches to a text box where the keyboard's own 🎤 works —
 // the spoken words are then read the same way. After one such failure the phone goes straight to the box.
+// v13.1.3: voice entry is switched OFF for now (owner's decision) — the code stays; set true to bring the button back.
+const VOICE_ENABLED = false;
 const VOICE_KEY = 'cmsVoiceMode';
 const BLOCKED = new Set(['service-not-allowed', 'not-allowed', 'network', 'audio-capture', 'start', 'unsupported']);
 function voiceButton() {
+  if (!VOICE_ENABLED) return '';
   return `<div class="voicebar"><button type="button" class="btn voice" data-voice>🎙️ બોલીને ભરો</button><small class="help">દા.ત. "ટામેટાં 50 કિલો 20 રૂપિયે" — સેવ પહેલાં વિગતો તપાસો.</small>
     <div class="voicekb" hidden><div class="voicehint"></div><div class="voicekbrow"><input type="text" class="voicetext" autocomplete="off" placeholder="અહીં ટેપ કરો → કીબોર્ડનું 🎤 દબાવી બોલો"><button type="button" class="btn primary small voicego">ભરો</button></div></div>
     <div class="voiceout" hidden></div></div>`;
