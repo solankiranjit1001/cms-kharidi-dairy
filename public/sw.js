@@ -1,7 +1,7 @@
 // v13.1: app files open from the phone's cache at once (stale-while-revalidate); a fresh copy is fetched
 // in the background, so an update shows on the next opening. API calls (/api/*) are never cached —
 // financial data always comes live from the server.
-const CACHE = 'cms-kharidi-v13.1.1';
+const CACHE = 'cms-kharidi-v13.1.2';
 const SHELL = ['/', '/index.html', '/style.css', '/manifest.webmanifest', '/icon.svg', '/fonts/noto-gujarati.woff2', '/fonts/noto-latin.woff2',
   '/js/main.js', '/js/api.js', '/js/ui.js', '/js/state.js', '/js/forms.js', '/js/pages.js', '/js/reports.js', '/js/settings.js', '/js/market-ref.js', '/js/credit.js', '/js/messages.js', '/js/homebook.js', '/js/analysis.js', '/js/splash.js', '/js/boot.js', '/js/suggest.js', '/js/mobile.js', '/mataji.jpg'];
 

@@ -102,6 +102,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:12px}
 .voicebar .btn.voice{width:100%;min-height:60px;font-size:20px;font-weight:700;border-radius:14px;background:#0369a1;color:#fff;box-shadow:0 2px 0 #075985}
 .voicebar .btn.voice:disabled{background:#dc2626;box-shadow:none;opacity:1}
 .voicebar .help{font-size:13px;text-align:center}
+.voicekb{background:#fef9c3;border:1px solid #facc15;border-radius:12px;padding:10px}.voicehint{font-size:14px;font-weight:600;margin-bottom:6px}.voicekbrow{display:flex;gap:6px}.voicekbrow input{flex:1;min-height:48px;font-size:17px}
 .voiceout{width:100%;background:#e0f2fe;border-radius:10px;padding:10px;font-size:14px}
 .formerror{background:#fee2e2;color:#991b1b;border-radius:10px;padding:10px 12px;margin-top:10px;font-weight:600}
 .modalactions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;position:sticky;bottom:-22px;background:#fff;padding:10px 0 4px}

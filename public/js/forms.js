@@ -22,26 +22,48 @@ function vegDatalist() {
 // v8: edits no longer ask for a reason (owner's decision). Every change is still recorded in the audit log.
 function reasonField() { return ''; }
 
+// v13.1.2: the 🎙️ button always shows. Where the phone's speech service is blocked (e.g. installed app on
+// iPhone, some browsers, mic not allowed), it switches to a text box where the keyboard's own 🎤 works —
+// the spoken words are then read the same way. After one such failure the phone goes straight to the box.
+const VOICE_KEY = 'cmsVoiceMode';
+const BLOCKED = new Set(['service-not-allowed', 'not-allowed', 'network', 'audio-capture', 'start', 'unsupported']);
 function voiceButton() {
-  return voiceSupported()
-    ? `<div class="voicebar"><button type="button" class="btn voice" data-voice>🎙️ બોલીને ભરો</button><small class="help">દા.ત. "ટામેટાં 50 કિલો 20 રૂપિયે" — સેવ પહેલાં વિગતો તપાસો.</small><div class="voiceout" hidden></div></div>`
-    : '';
+  return `<div class="voicebar"><button type="button" class="btn voice" data-voice>🎙️ બોલીને ભરો</button><small class="help">દા.ત. "ટામેટાં 50 કિલો 20 રૂપિયે" — સેવ પહેલાં વિગતો તપાસો.</small>
+    <div class="voicekb" hidden><div class="voicehint"></div><div class="voicekbrow"><input type="text" class="voicetext" autocomplete="off" placeholder="અહીં ટેપ કરો → કીબોર્ડનું 🎤 દબાવી બોલો"><button type="button" class="btn primary small voicego">ભરો</button></div></div>
+    <div class="voiceout" hidden></div></div>`;
 }
 
 function bindVoice(form, apply) {
   const btn = $('[data-voice]', form);
   if (!btn) return;
+  const out = $('.voiceout', form), kb = $('.voicekb', form), box = $('.voicetext', form);
+  const use = (text) => {
+    const p = parseSpoken(text, state.meta.vegetables.map((v) => v.name));
+    apply(p);
+    out.hidden = false;
+    out.innerHTML = `<b>સાંભળ્યું:</b> ${esc(text)}<br>શાક: <b>${esc(p.veg || 'ઓળખાયું નહીં')}</b> • જથ્થો: <b>${esc(p.qty || '—')}</b> • દર: <b>${esc(p.rate || '—')}</b><br><span class="amber">ખાના ભરાયા છે — તપાસીને પછી જ "સેવ કરો" દબાવો.</span>`;
+  };
+  const keyboardMode = (why) => {
+    kb.hidden = false; out.hidden = true;
+    $('.voicehint', kb).textContent = why || 'નીચેના ખાનામાં ટેપ કરો, પછી કીબોર્ડ પરનું 🎤 દબાવીને બોલો અને "ભરો" દબાવો.';
+    box.focus();
+  };
+  const go = () => { const t = box.value.trim(); if (t) { use(t); box.value = ''; kb.hidden = true; } else box.focus(); };
+  $('.voicego', form).addEventListener('click', go);
+  box.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+  let mode = null; try { mode = localStorage.getItem(VOICE_KEY); } catch { /* ignore */ }
   btn.addEventListener('click', async () => {
-    const out = $('.voiceout', form);
+    if (!voiceSupported() || mode === 'keyboard') return keyboardMode();
     btn.disabled = true; btn.textContent = '🔴 સાંભળું છું… હવે બોલો';
     try {
-      const text = await listen();
-      const p = parseSpoken(text, state.meta.vegetables.map((v) => v.name));
-      apply(p);
-      out.hidden = false;
-      out.innerHTML = `<b>સાંભળ્યું:</b> ${esc(text)}<br>શાક: <b>${esc(p.veg || 'ઓળખાયું નહીં')}</b> • જથ્થો: <b>${esc(p.qty || '—')}</b> • દર: <b>${esc(p.rate || '—')}</b><br><span class="amber">ખાના ભરાયા છે — તપાસીને પછી જ "સેવ કરો" દબાવો.</span>`;
+      use(await listen());
     } catch (e) {
-      out.hidden = false; out.textContent = e.message;
+      if (BLOCKED.has(e.code)) {
+        mode = 'keyboard'; try { localStorage.setItem(VOICE_KEY, 'keyboard'); } catch { /* ignore */ }
+        keyboardMode(e.code === 'not-allowed'
+          ? 'માઇક્રોફોનની પરવાનગી બંધ છે. અત્યારે નીચેના ખાનામાં ટેપ કરી કીબોર્ડનું 🎤 દબાવીને બોલો.'
+          : 'આ ફોનમાં સીધું બોલવાનું ચાલતું નથી. નીચેના ખાનામાં ટેપ કરી કીબોર્ડનું 🎤 દબાવીને બોલો.');
+      } else { out.hidden = false; out.textContent = e.message; }
     } finally { btn.disabled = false; btn.textContent = '🎙️ બોલીને ભરો'; }
   });
 }

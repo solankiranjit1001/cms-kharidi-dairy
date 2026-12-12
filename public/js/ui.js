@@ -204,9 +204,10 @@ export function listen() {
     const rec = new SR();
     rec.lang = 'gu-IN'; rec.interimResults = false; rec.maxAlternatives = 1;
     rec.onresult = (e) => resolve(e.results[0][0].transcript);
-    rec.onerror = (e) => reject(new Error(`અવાજ ઓળખાયો નહીં (${e.error}). ફરી પ્રયાસ કરો અથવા હાથથી લખો.`));
-    rec.onnomatch = () => reject(new Error('અવાજ ઓળખાયો નહીં.'));
-    try { rec.start(); } catch { reject(new Error('માઇક્રોફોન શરૂ ન થયો.')); }
+    const fail = (code, msg) => { const er = new Error(msg); er.code = code; reject(er); };
+    rec.onerror = (e) => fail(e.error, `અવાજ ઓળખાયો નહીં (${e.error}). ફરી પ્રયાસ કરો અથવા હાથથી લખો.`);
+    rec.onnomatch = () => fail('no-match', 'અવાજ ઓળખાયો નહીં.');
+    try { rec.start(); } catch { fail('start', 'માઇક્રોફોન શરૂ ન થયો.'); }
   });
 }
 
